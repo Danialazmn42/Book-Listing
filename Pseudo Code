@@ -1,0 +1,45 @@
+START
+LOAD books.json into state (books)
+
+DEFINE state variables:
+    books (all books)
+    filteredBooks (books after search/filter)
+    searchQuery
+    filters: { country, language, pageRange, century }
+    pagination: { currentPage, itemsPerPage }
+
+FUNCTION applyFilters():
+    SET filteredBooks = books
+    IF searchQuery not empty:
+        FILTER books containing searchQuery in title or author
+    IF filters.country selected:
+        FILTER books where country == filters.country
+    IF filters.language selected:
+        FILTER books where language == filters.language
+    IF filters.pageRange selected:
+        FILTER books within that page range
+    IF filters.century selected:
+        FILTER books by year published within that century
+    RETURN filteredBooks
+
+FUNCTION handlePagination():
+    CALCULATE startIndex = (currentPage - 1) * itemsPerPage
+    CALCULATE endIndex = startIndex + itemsPerPage
+    DISPLAY filteredBooks[startIndex:endIndex]
+
+ON user input (search or filter change):
+    CALL applyFilters()
+    UPDATE displayed books via pagination
+
+ON user change pagination settings:
+    UPDATE itemsPerPage
+    RESET currentPage to 1
+    CALL handlePagination()
+
+RENDER UI:
+    Search bar
+    Filter dropdowns
+    List of books (cards)
+    Pagination controls
+
+END
